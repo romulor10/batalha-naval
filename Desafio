@@ -1,0 +1,126 @@
+#include <stdio.h>
+#include <stdbool.h> 
+
+#define TAMANHO_TABULEIRO 10
+#define TAMANHO_NAVIO_ORTHO 3 
+#define TAMANHO_NAVIO_DIAG 3  
+
+
+void inicializarTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            tabuleiro[i][j] = 0; 
+        }
+    }
+}
+
+
+bool estaDentroDosLimites(int linha, int coluna) {
+    return (linha >= 0 && linha < TAMANHO_TABULEIRO &&
+            coluna >= 0 && coluna < TAMANHO_TABULEIRO);
+}
+
+
+bool posicionarNavioOrtogonal(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linhaInicial, int colunaInicial, int tamanho, char orientacao) {
+    
+    for (int i = 0; i < tamanho; i++) {
+        int linhaAtual = linhaInicial;
+        int colunaAtual = colunaInicial;
+
+        if (orientacao == 'H' || orientacao == 'h') { 
+            colunaAtual += i;
+        } else if (orientacao == 'V' || orientacao == 'v') { 
+            linhaAtual += i;
+        } else {
+            return false; 
+        }
+
+        if (!estaDentroDosLimites(linhaAtual, colunaAtual) || tabuleiro[linhaAtual][colunaAtual] == 3) {
+            return false; 
+        }
+    }
+
+    
+    for (int i = 0; i < tamanho; i++) {
+        if (orientacao == 'H' || orientacao == 'h') {
+            tabuleiro[linhaInicial][colunaInicial + i] = 3;
+        } else { 
+            tabuleiro[linhaInicial + i][colunaInicial] = 3;
+        }
+    }
+    return true;
+}
+
+
+bool posicionarNavioDiagonal(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO], int linhaInicial, int colunaInicial, int tamanho, int tipoDiagonal) {
+    
+    for (int i = 0; i < tamanho; i++) {
+        int linhaAtual = linhaInicial + i;
+        int colunaAtual = colunaInicial + (i * tipoDiagonal); 
+
+        if (!estaDentroDosLimites(linhaAtual, colunaAtual) || tabuleiro[linhaAtual][colunaAtual] == 3) {
+            return false; 
+        }
+    }
+
+    
+    for (int i = 0; i < tamanho; i++) {
+        int linhaAtual = linhaInicial + i;
+        int colunaAtual = colunaInicial + (i * tipoDiagonal);
+        tabuleiro[linhaAtual][colunaAtual] = 3;
+    }
+    return true;
+}
+
+
+
+void exibirTabuleiro(int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO]) {
+    printf("Tabuleiro do Batalha Naval:\n");
+    printf("  "); 
+    for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+        printf("%2d", j); 
+    }
+    printf("\n");
+
+    printf("  --------------------------\n");
+
+    for (int i = 0; i < TAMANHO_TABULEIRO; i++) {
+        printf("%2d|", i); 
+        for (int j = 0; j < TAMANHO_TABULEIRO; j++) {
+            printf("%2d", tabuleiro[i][j]);
+        }
+        printf("\n");
+    }
+    printf("  --------------------------\n");
+}
+
+
+int main() {
+    int tabuleiro[TAMANHO_TABULEIRO][TAMANHO_TABULEIRO];
+    inicializarTabuleiro(tabuleiro);
+
+    
+    if (!posicionarNavioOrtogonal(tabuleiro, 1, 1, TAMANHO_NAVIO_ORTHO, 'H')) {
+        printf("Falha ao posicionar Navio 1 (H).\n");
+    }
+
+    
+    if (!posicionarNavioOrtogonal(tabuleiro, 5, 8, TAMANHO_NAVIO_ORTHO, 'V')) {
+        printf("Falha ao posicionar Navio 2 (V).\n");
+    }
+
+    
+    if (!posicionarNavioDiagonal(tabuleiro, 0, 0, TAMANHO_NAVIO_DIAG, 1)) {
+        printf("Falha ao posicionar Navio 3 (Diagonal Crescente).\n");
+    }
+
+    
+    if (!posicionarNavioDiagonal(tabuleiro, 2, 7, TAMANHO_NAVIO_DIAG, -1)) {
+        printf("Falha ao posicionar Navio 4 (Diagonal Decrescente).\n");
+    }
+
+
+    exibirTabuleiro(tabuleiro);
+
+    return 0;
+}
